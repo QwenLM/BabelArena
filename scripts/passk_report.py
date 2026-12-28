@@ -350,7 +350,13 @@ def main() -> int:
         w.writeheader()
         w.writerows(rows)
     else:
-        json.dump({"run": manifest, "rows": rows}, sys.stdout, ensure_ascii=False, indent=2)
+        # An unavailable pass^k is represented by NaN internally, which JSON cannot encode.
+        json_rows = [
+            {k: None if isinstance(v, float) and math.isnan(v) else v for k, v in row.items()}
+            for row in rows
+        ]
+        json.dump({"run": manifest, "rows": json_rows}, sys.stdout, ensure_ascii=False,
+                  indent=2, allow_nan=False)
         print()
 
     for warning in warnings:
