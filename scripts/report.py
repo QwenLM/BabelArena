@@ -53,6 +53,10 @@ def _reward_rows(path: Path) -> Optional[dict]:
     sims = doc.get("simulations") or []
     rewards, unscored = [], 0
     for sim in sims:
+        # Match the native tau metric and passk_report even if a fallback reward was recorded.
+        if str(sim.get("termination_reason") or "").lower() == "infrastructure_error":
+            unscored += 1
+            continue
         info = sim.get("reward_info") or {}
         if "evaluation_error" in (info.get("info") or {}):
             unscored += 1
